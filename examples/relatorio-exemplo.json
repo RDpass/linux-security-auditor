@@ -1,0 +1,309 @@
+{
+  "ferramenta": "linux-security-auditor",
+  "versao": "1.0.0",
+  "sistema": {
+    "hostname": "899683674b1c",
+    "distribuicao": "Ubuntu 24.04.4 LTS",
+    "kernel": "6.1.102",
+    "arquitetura": "x86_64",
+    "python": "3.12.3",
+    "data_utc": "2026-08-02 14:28:55 UTC"
+  },
+  "sumario": {
+    "indice_conformidade": 50.5,
+    "controles_avaliados": 22,
+    "aprovados": 8,
+    "reprovados": 8,
+    "alertas": 6,
+    "ignorados": 0
+  },
+  "nivel_risco": "ELEVADO",
+  "achados": [
+    {
+      "control_id": "ACC-001",
+      "title": "Apenas a conta root deve possuir UID 0",
+      "status": "PASS",
+      "severity": "CRITICAL",
+      "category": "Contas e Autenticacao",
+      "detail": "Somente a conta root possui UID 0.",
+      "evidence": "root",
+      "remediation": "Remova o privilegio ou altere o UID das contas indevidas com usermod -u.",
+      "reference": "CIS Benchmark 6.2.9"
+    },
+    {
+      "control_id": "ACC-002",
+      "title": "Contas de sistema nao devem ter shell interativo",
+      "status": "PASS",
+      "severity": "MEDIUM",
+      "category": "Contas e Autenticacao",
+      "detail": "Nenhuma conta de sistema com shell interativo.",
+      "evidence": "",
+      "remediation": "Defina o shell como /usr/sbin/nologin com usermod -s /usr/sbin/nologin <usuario>.",
+      "reference": "CIS Benchmark 5.4.2"
+    },
+    {
+      "control_id": "ACC-003",
+      "title": "Permissoes restritivas em /etc/shadow",
+      "status": "PASS",
+      "severity": "HIGH",
+      "category": "Contas e Autenticacao",
+      "detail": "Permissao atual: 640. Esperado 640 ou mais restritivo.",
+      "evidence": "mode=640",
+      "remediation": "Execute chmod 640 /etc/shadow && chown root:shadow /etc/shadow.",
+      "reference": "CIS Benchmark 6.1.3"
+    },
+    {
+      "control_id": "ACC-004",
+      "title": "Nenhuma conta deve possuir senha vazia",
+      "status": "FAIL",
+      "severity": "CRITICAL",
+      "category": "Contas e Autenticacao",
+      "detail": "Contas sem senha: root, user",
+      "evidence": "root, user",
+      "remediation": "Bloqueie a conta com passwd -l <usuario> ou defina uma senha forte.",
+      "reference": "CIS Benchmark 6.2.1"
+    },
+    {
+      "control_id": "ACC-005",
+      "title": "Expiracao maxima de senha menor ou igual a 365 dias",
+      "status": "WARN",
+      "severity": "MEDIUM",
+      "category": "Contas e Autenticacao",
+      "detail": "PASS_MAX_DAYS configurado em 99999 dias.",
+      "evidence": "PASS_MAX_DAYS=99999",
+      "remediation": "Ajuste PASS_MAX_DAYS em /etc/login.defs para no maximo 365.",
+      "reference": "CIS Benchmark 5.5.1.1"
+    },
+    {
+      "control_id": "SSH-000",
+      "title": "Servico OpenSSH presente e auditavel",
+      "status": "PASS",
+      "severity": "INFO",
+      "category": "Acesso Remoto (SSH)",
+      "detail": "10 diretivas efetivas encontradas em /etc/ssh/sshd_config.",
+      "evidence": "acceptenv, include, kbdinteractiveauthentication, passwordauthentication, permitemptypasswords, permitrootlogin, printmotd, subsystem, usepam, x11forwarding",
+      "remediation": "",
+      "reference": "CIS Benchmark 5.1"
+    },
+    {
+      "control_id": "SSH-001",
+      "title": "PermitRootLogin configurado de forma segura",
+      "status": "FAIL",
+      "severity": "HIGH",
+      "category": "Acesso Remoto (SSH)",
+      "detail": "PermitRootLogin = yes. Esperado no.",
+      "evidence": "PermitRootLogin=yes",
+      "remediation": "Defina 'PermitRootLogin no' em /etc/ssh/sshd_config e reinicie o sshd.",
+      "reference": "CIS Benchmark 5.1.7"
+    },
+    {
+      "control_id": "SSH-002",
+      "title": "PasswordAuthentication configurado de forma segura",
+      "status": "FAIL",
+      "severity": "MEDIUM",
+      "category": "Acesso Remoto (SSH)",
+      "detail": "PasswordAuthentication = yes. Esperado no.",
+      "evidence": "PasswordAuthentication=yes",
+      "remediation": "Defina 'PasswordAuthentication no' em /etc/ssh/sshd_config e reinicie o sshd.",
+      "reference": "CIS Benchmark 5.1.16"
+    },
+    {
+      "control_id": "SSH-003",
+      "title": "PermitEmptyPasswords configurado de forma segura",
+      "status": "FAIL",
+      "severity": "CRITICAL",
+      "category": "Acesso Remoto (SSH)",
+      "detail": "PermitEmptyPasswords = yes. Esperado no.",
+      "evidence": "PermitEmptyPasswords=yes",
+      "remediation": "Defina 'PermitEmptyPasswords no' em /etc/ssh/sshd_config e reinicie o sshd.",
+      "reference": "CIS Benchmark 5.1.15"
+    },
+    {
+      "control_id": "SSH-004",
+      "title": "X11Forwarding configurado de forma segura",
+      "status": "FAIL",
+      "severity": "LOW",
+      "category": "Acesso Remoto (SSH)",
+      "detail": "X11Forwarding = yes. Esperado no.",
+      "evidence": "X11Forwarding=yes",
+      "remediation": "Defina 'X11Forwarding no' em /etc/ssh/sshd_config e reinicie o sshd.",
+      "reference": "CIS Benchmark 5.1.6"
+    },
+    {
+      "control_id": "SSH-005",
+      "title": "MaxAuthTries configurado de forma segura",
+      "status": "WARN",
+      "severity": "MEDIUM",
+      "category": "Acesso Remoto (SSH)",
+      "detail": "Diretiva MaxAuthTries nao definida explicitamente (valor padrao do sistema em uso).",
+      "evidence": "MaxAuthTries=<nao definido>",
+      "remediation": "Defina 'MaxAuthTries 4' em /etc/ssh/sshd_config e reinicie o sshd.",
+      "reference": "CIS Benchmark 5.1.9"
+    },
+    {
+      "control_id": "SSH-006",
+      "title": "Protocol configurado de forma segura",
+      "status": "WARN",
+      "severity": "HIGH",
+      "category": "Acesso Remoto (SSH)",
+      "detail": "Diretiva Protocol nao definida explicitamente (valor padrao do sistema em uso).",
+      "evidence": "Protocol=<nao definido>",
+      "remediation": "Defina 'Protocol 2' em /etc/ssh/sshd_config e reinicie o sshd.",
+      "reference": "NIST SP 800-123"
+    },
+    {
+      "control_id": "SSH-007",
+      "title": "SSH escuta em porta nao padrao",
+      "status": "WARN",
+      "severity": "LOW",
+      "category": "Acesso Remoto (SSH)",
+      "detail": "Porta configurada: 22. A porta 22 e alvo constante de varreduras automatizadas.",
+      "evidence": "Port=22",
+      "remediation": "Considere alterar a diretiva Port para um valor alto nao padronizado.",
+      "reference": "Defesa em profundidade (nao obrigatorio pelo CIS)"
+    },
+    {
+      "control_id": "SSH-008",
+      "title": "Permissoes restritivas em sshd_config",
+      "status": "FAIL",
+      "severity": "MEDIUM",
+      "category": "Acesso Remoto (SSH)",
+      "detail": "Permissao atual: 644. Esperado 600.",
+      "evidence": "mode=644",
+      "remediation": "Execute chmod 600 /etc/ssh/sshd_config && chown root:root /etc/ssh/sshd_config.",
+      "reference": "CIS Benchmark 5.1.1"
+    },
+    {
+      "control_id": "NET-001",
+      "title": "Inventario de portas em escuta",
+      "status": "PASS",
+      "severity": "INFO",
+      "category": "Rede e Firewall",
+      "detail": "15 sockets em escuta, dos quais 10 aceitam conexoes de qualquer origem.",
+      "evidence": "Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                  \nudp   UNCONN 0      0          127.0.0.1:323        0.0.0.0:*    users:((\"chronyd\",pid=636,fd=6))        \nudp   UNCONN 0      0              [::1]:323              *:*    users:((\"chronyd\",pid=636,fd=7))        \ntcp   LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*    users:((\"systemd\",pid=1,fd=41))         \ntcp   LISTEN 0      4096       127.0.0.1:8350       0.0.0.0:*    users:((\"sandbox-runtime\",pid=745,fd=7))\ntcp   LISTEN 0      10         127.0.0.1:9222       0.0.0.0:*    users\n[...saida truncada...]",
+      "remediation": "Restrinja servicos a 127.0.0.1 quando o acesso externo nao for necessario.",
+      "reference": "CIS Benchmark 3.1"
+    },
+    {
+      "control_id": "NET-002",
+      "title": "Nenhum servico sensivel exposto publicamente",
+      "status": "FAIL",
+      "severity": "HIGH",
+      "category": "Rede e Firewall",
+      "detail": "Servicos sensiveis expostos: 5900 - VNC",
+      "evidence": "5900 - VNC",
+      "remediation": "Aplique regras de firewall ou vincule o servico apenas a interface interna.",
+      "reference": "NIST SP 800-123 secao 4"
+    },
+    {
+      "control_id": "NET-003",
+      "title": "Firewall de host ativo com regras aplicadas",
+      "status": "FAIL",
+      "severity": "HIGH",
+      "category": "Rede e Firewall",
+      "detail": "Nenhum firewall de host com regras ativas foi detectado.",
+      "evidence": "",
+      "remediation": "Ative um firewall com politica padrao restritiva: ufw default deny incoming && ufw enable.",
+      "reference": "CIS Benchmark 4.1"
+    },
+    {
+      "control_id": "NET-004",
+      "title": "Parametros de kernel de rede endurecidos",
+      "status": "WARN",
+      "severity": "MEDIUM",
+      "category": "Rede e Firewall",
+      "detail": "Parametros divergentes: net.ipv4.conf.all.accept_redirects=1 (esperado 0); net.ipv4.conf.all.rp_filter=2 (esperado 1)",
+      "evidence": "net.ipv4.conf.all.accept_redirects=1 (esperado 0); net.ipv4.conf.all.rp_filter=2 (esperado 1)",
+      "remediation": "Ajuste os valores em /etc/sysctl.d/99-hardening.conf e aplique com sysctl --system.",
+      "reference": "CIS Benchmark 3.3"
+    },
+    {
+      "control_id": "FS-001",
+      "title": "Permissoes corretas em arquivos de configuracao criticos",
+      "status": "PASS",
+      "severity": "HIGH",
+      "category": "Sistema de Arquivos",
+      "detail": "3 arquivos criticos com permissoes adequadas.",
+      "evidence": "",
+      "remediation": "Corrija com chmod conforme a linha de base do CIS Benchmark.",
+      "reference": "CIS Benchmark 6.1"
+    },
+    {
+      "control_id": "FS-002",
+      "title": "Inventario de binarios SUID/SGID",
+      "status": "PASS",
+      "severity": "INFO",
+      "category": "Sistema de Arquivos",
+      "detail": "15 binarios com bit SUID ou SGID encontrados. Todos devem ser justificados.",
+      "evidence": "/usr/bin/chage\n/usr/bin/chfn\n/usr/bin/chsh\n/usr/bin/expiry\n/usr/bin/fusermount3\n/usr/bin/gpasswd\n/usr/bin/mount\n/usr/bin/newgrp\n/usr/bin/passwd\n/usr/bin/ssh-agent\n/usr/bin/su\n/usr/bin/sudo\n/usr/bin/umount\n/usr/sbin/pam_extrausers_chkpwd\n/usr/sbin/unix_chkpwd",
+      "remediation": "Revise a lista e remova bits desnecessarios com chmod u-s / g-s.",
+      "reference": "CIS Benchmark 6.1.13"
+    },
+    {
+      "control_id": "FS-004",
+      "title": "Nenhum arquivo em /etc com escrita para todos",
+      "status": "PASS",
+      "severity": "HIGH",
+      "category": "Sistema de Arquivos",
+      "detail": "Nenhum arquivo world-writable em /etc.",
+      "evidence": "",
+      "remediation": "Remova a permissao de escrita global com chmod o-w <arquivo>.",
+      "reference": "CIS Benchmark 6.1.10"
+    },
+    {
+      "control_id": "SVC-001",
+      "title": "Inventario de servicos em execucao",
+      "status": "PASS",
+      "severity": "INFO",
+      "category": "Servicos e Atualizacoes",
+      "detail": "8 servicos em execucao. Reduzir a superficie de ataque removendo os nao essenciais.",
+      "evidence": "chrony.service, console-getty.service, dbus.service, envd.service, getty@tty1.service, systemd-journald.service, systemd-logind.service, systemd-udevd.service",
+      "remediation": "Desabilite servicos nao utilizados com systemctl disable --now <servico>.",
+      "reference": "CIS Benchmark 2.1"
+    },
+    {
+      "control_id": "SVC-002",
+      "title": "Servicos legados e inseguros desabilitados",
+      "status": "PASS",
+      "severity": "HIGH",
+      "category": "Servicos e Atualizacoes",
+      "detail": "Nenhum servico legado inseguro habilitado.",
+      "evidence": "",
+      "remediation": "Remova o pacote correspondente ou execute systemctl mask <servico>.",
+      "reference": "CIS Benchmark 2.2"
+    },
+    {
+      "control_id": "SVC-003",
+      "title": "Nenhuma atualizacao de seguranca pendente",
+      "status": "PASS",
+      "severity": "HIGH",
+      "category": "Servicos e Atualizacoes",
+      "detail": "Sistema com todos os pacotes atualizados.",
+      "evidence": "",
+      "remediation": "Aplique as atualizacoes com apt-get update && apt-get upgrade.",
+      "reference": "CIS Benchmark 1.9"
+    },
+    {
+      "control_id": "LOG-001",
+      "title": "Subsistema de auditoria (auditd) ativo",
+      "status": "WARN",
+      "severity": "MEDIUM",
+      "category": "Registro e Monitoramento",
+      "detail": "auditd inativo (binario ausente).",
+      "evidence": "",
+      "remediation": "Instale e habilite com apt-get install auditd && systemctl enable --now auditd.",
+      "reference": "CIS Benchmark 4.1.1"
+    },
+    {
+      "control_id": "LOG-002",
+      "title": "Servico de registro centralizado ativo",
+      "status": "PASS",
+      "severity": "MEDIUM",
+      "category": "Registro e Monitoramento",
+      "detail": "Estado do systemd-journald: active.",
+      "evidence": "",
+      "remediation": "Garanta que journald ou rsyslog esteja ativo e com retencao persistente.",
+      "reference": "CIS Benchmark 4.2"
+    }
+  ]
+}

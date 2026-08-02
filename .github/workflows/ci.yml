@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  testes:
+    name: Testes unitarios (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Obter o codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Executar suite de testes
+        run: python -m unittest discover -s tests -v
+
+  auditoria:
+    name: Execucao real da auditoria
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter o codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Auditar o runner e gerar relatorio JSON
+        run: sudo python3 src/auditor.py --format json --output relatorio-ci.json --verbose
+
+      - name: Validar estrutura do relatorio
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          with open("relatorio-ci.json", encoding="utf-8") as fh:
+              dados = json.load(fh)
+          assert dados["ferramenta"] == "linux-security-auditor"
+          assert dados["sumario"]["controles_avaliados"] > 10, "poucos controles avaliados"
+          assert dados["nivel_risco"] in {"BAIXO", "MODERADO", "ELEVADO", "CRITICO"}
+          print(f"Controles avaliados: {dados['sumario']['controles_avaliados']}")
+          print(f"Indice de conformidade: {dados['sumario']['indice_conformidade']}%")
+          print(f"Nivel de risco: {dados['nivel_risco']}")
+          PY
+
+      - name: Publicar relatorio como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-auditoria
+          path: relatorio-ci.json
+
+  qualidade:
+    name: Analise estatica
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter o codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar ferramentas de analise
+        run: pip install ruff bandit
+
+      - name: Verificar estilo e erros com ruff
+        run: ruff check src tests --output-format=github
+        continue-on-error: true
+
+      - name: Analisar seguranca do codigo com bandit
+        run: bandit -r src -ll
+        continue-on-error: true

@@ -1,0 +1,214 @@
+==============================================================================
+RELATORIO DE AUDITORIA DE SEGURANCA - LINUX SECURITY AUDITOR
+==============================================================================
+
+1. IDENTIFICACAO DO AMBIENTE
+------------------------------------------------------------------------------
+  Hostname        : 899683674b1c
+  Distribuicao    : Ubuntu 24.04.4 LTS
+  Kernel          : 6.1.102
+  Arquitetura     : x86_64
+  Python          : 3.12.3
+  Data Utc        : 2026-08-02 14:28:54 UTC
+
+2. SUMARIO EXECUTIVO
+------------------------------------------------------------------------------
+  Indice de conformidade : 50.5%
+  Nivel de risco         : ELEVADO
+  Controles avaliados    : 22
+  Aprovados              : 8
+  Reprovados             : 8
+  Alertas                : 6
+  Nao aplicaveis         : 0
+
+3. ACHADOS PRIORITARIOS
+------------------------------------------------------------------------------
+  [CRITICAL] ACC-004 - Nenhuma conta deve possuir senha vazia
+      Situacao   : FAIL
+      Analise    : Contas sem senha: root, user
+      Remediacao : Bloqueie a conta com passwd -l <usuario> ou defina uma senha forte.
+      Referencia : CIS Benchmark 6.2.1
+
+  [CRITICAL] SSH-003 - PermitEmptyPasswords configurado de forma segura
+      Situacao   : FAIL
+      Analise    : PermitEmptyPasswords = yes. Esperado no.
+      Remediacao : Defina 'PermitEmptyPasswords no' em /etc/ssh/sshd_config e reinicie o sshd.
+      Referencia : CIS Benchmark 5.1.15
+
+  [HIGH] NET-002 - Nenhum servico sensivel exposto publicamente
+      Situacao   : FAIL
+      Analise    : Servicos sensiveis expostos: 5900 - VNC
+      Remediacao : Aplique regras de firewall ou vincule o servico apenas a interface interna.
+      Referencia : NIST SP 800-123 secao 4
+
+  [HIGH] NET-003 - Firewall de host ativo com regras aplicadas
+      Situacao   : FAIL
+      Analise    : Nenhum firewall de host com regras ativas foi detectado.
+      Remediacao : Ative um firewall com politica padrao restritiva: ufw default deny incoming && ufw enable.
+      Referencia : CIS Benchmark 4.1
+
+  [HIGH] SSH-001 - PermitRootLogin configurado de forma segura
+      Situacao   : FAIL
+      Analise    : PermitRootLogin = yes. Esperado no.
+      Remediacao : Defina 'PermitRootLogin no' em /etc/ssh/sshd_config e reinicie o sshd.
+      Referencia : CIS Benchmark 5.1.7
+
+  [HIGH] SSH-006 - Protocol configurado de forma segura
+      Situacao   : WARN
+      Analise    : Diretiva Protocol nao definida explicitamente (valor padrao do sistema em uso).
+      Remediacao : Defina 'Protocol 2' em /etc/ssh/sshd_config e reinicie o sshd.
+      Referencia : NIST SP 800-123
+
+  [MEDIUM] ACC-005 - Expiracao maxima de senha menor ou igual a 365 dias
+      Situacao   : WARN
+      Analise    : PASS_MAX_DAYS configurado em 99999 dias.
+      Remediacao : Ajuste PASS_MAX_DAYS em /etc/login.defs para no maximo 365.
+      Referencia : CIS Benchmark 5.5.1.1
+
+  [MEDIUM] LOG-001 - Subsistema de auditoria (auditd) ativo
+      Situacao   : WARN
+      Analise    : auditd inativo (binario ausente).
+      Remediacao : Instale e habilite com apt-get install auditd && systemctl enable --now auditd.
+      Referencia : CIS Benchmark 4.1.1
+
+  [MEDIUM] NET-004 - Parametros de kernel de rede endurecidos
+      Situacao   : WARN
+      Analise    : Parametros divergentes: net.ipv4.conf.all.accept_redirects=1 (esperado 0); net.ipv4.conf.all.rp_filter=2 (esperado 1)
+      Remediacao : Ajuste os valores em /etc/sysctl.d/99-hardening.conf e aplique com sysctl --system.
+      Referencia : CIS Benchmark 3.3
+
+  [MEDIUM] SSH-002 - PasswordAuthentication configurado de forma segura
+      Situacao   : FAIL
+      Analise    : PasswordAuthentication = yes. Esperado no.
+      Remediacao : Defina 'PasswordAuthentication no' em /etc/ssh/sshd_config e reinicie o sshd.
+      Referencia : CIS Benchmark 5.1.16
+
+  [MEDIUM] SSH-005 - MaxAuthTries configurado de forma segura
+      Situacao   : WARN
+      Analise    : Diretiva MaxAuthTries nao definida explicitamente (valor padrao do sistema em uso).
+      Remediacao : Defina 'MaxAuthTries 4' em /etc/ssh/sshd_config e reinicie o sshd.
+      Referencia : CIS Benchmark 5.1.9
+
+  [MEDIUM] SSH-008 - Permissoes restritivas em sshd_config
+      Situacao   : FAIL
+      Analise    : Permissao atual: 644. Esperado 600.
+      Remediacao : Execute chmod 600 /etc/ssh/sshd_config && chown root:root /etc/ssh/sshd_config.
+      Referencia : CIS Benchmark 5.1.1
+
+  [LOW] SSH-004 - X11Forwarding configurado de forma segura
+      Situacao   : FAIL
+      Analise    : X11Forwarding = yes. Esperado no.
+      Remediacao : Defina 'X11Forwarding no' em /etc/ssh/sshd_config e reinicie o sshd.
+      Referencia : CIS Benchmark 5.1.6
+
+  [LOW] SSH-007 - SSH escuta em porta nao padrao
+      Situacao   : WARN
+      Analise    : Porta configurada: 22. A porta 22 e alvo constante de varreduras automatizadas.
+      Remediacao : Considere alterar a diretiva Port para um valor alto nao padronizado.
+      Referencia : Defesa em profundidade (nao obrigatorio pelo CIS)
+
+4. DETALHAMENTO COMPLETO POR CATEGORIA
+------------------------------------------------------------------------------
+
+  >> Contas e Autenticacao
+     [PASS] ACC-001 Apenas a conta root deve possuir UID 0
+            Somente a conta root possui UID 0.
+            | root
+     [PASS] ACC-002 Contas de sistema nao devem ter shell interativo
+            Nenhuma conta de sistema com shell interativo.
+     [PASS] ACC-003 Permissoes restritivas em /etc/shadow
+            Permissao atual: 640. Esperado 640 ou mais restritivo.
+            | mode=640
+     [FAIL] ACC-004 Nenhuma conta deve possuir senha vazia
+            Contas sem senha: root, user
+            | root, user
+     [WARN] ACC-005 Expiracao maxima de senha menor ou igual a 365 dias
+            PASS_MAX_DAYS configurado em 99999 dias.
+            | PASS_MAX_DAYS=99999
+
+  >> Acesso Remoto (SSH)
+     [PASS] SSH-000 Servico OpenSSH presente e auditavel
+            10 diretivas efetivas encontradas em /etc/ssh/sshd_config.
+            | acceptenv, include, kbdinteractiveauthentication, passwordauthentication, permitemptypasswords, permitrootlogin, printmotd, subsystem, usepam, x11forwarding
+     [FAIL] SSH-001 PermitRootLogin configurado de forma segura
+            PermitRootLogin = yes. Esperado no.
+            | PermitRootLogin=yes
+     [FAIL] SSH-002 PasswordAuthentication configurado de forma segura
+            PasswordAuthentication = yes. Esperado no.
+            | PasswordAuthentication=yes
+     [FAIL] SSH-003 PermitEmptyPasswords configurado de forma segura
+            PermitEmptyPasswords = yes. Esperado no.
+            | PermitEmptyPasswords=yes
+     [FAIL] SSH-004 X11Forwarding configurado de forma segura
+            X11Forwarding = yes. Esperado no.
+            | X11Forwarding=yes
+     [WARN] SSH-005 MaxAuthTries configurado de forma segura
+            Diretiva MaxAuthTries nao definida explicitamente (valor padrao do sistema em uso).
+            | MaxAuthTries=<nao definido>
+     [WARN] SSH-006 Protocol configurado de forma segura
+            Diretiva Protocol nao definida explicitamente (valor padrao do sistema em uso).
+            | Protocol=<nao definido>
+     [WARN] SSH-007 SSH escuta em porta nao padrao
+            Porta configurada: 22. A porta 22 e alvo constante de varreduras automatizadas.
+            | Port=22
+     [FAIL] SSH-008 Permissoes restritivas em sshd_config
+            Permissao atual: 644. Esperado 600.
+            | mode=644
+
+  >> Rede e Firewall
+     [PASS] NET-001 Inventario de portas em escuta
+            15 sockets em escuta, dos quais 10 aceitam conexoes de qualquer origem.
+            | Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                  
+            | udp   UNCONN 0      0          127.0.0.1:323        0.0.0.0:*    users:(("chronyd",pid=636,fd=6))        
+            | udp   UNCONN 0      0              [::1]:323              *:*    users:(("chronyd",pid=636,fd=7))        
+            | tcp   LISTEN 0      4096         0.0.0.0:22         0.0.0.0:*    users:(("systemd",pid=1,fd=41))         
+            | tcp   LISTEN 0      4096       127.0.0.1:8350       0.0.0.0:*    users:(("sandbox-runtime",pid=745,fd=7))
+            | tcp   LISTEN 0      10         127.0.0.1:9222       0.0.0.0:*    users
+            | [...saida truncada...]
+     [FAIL] NET-002 Nenhum servico sensivel exposto publicamente
+            Servicos sensiveis expostos: 5900 - VNC
+            | 5900 - VNC
+     [FAIL] NET-003 Firewall de host ativo com regras aplicadas
+            Nenhum firewall de host com regras ativas foi detectado.
+     [WARN] NET-004 Parametros de kernel de rede endurecidos
+            Parametros divergentes: net.ipv4.conf.all.accept_redirects=1 (esperado 0); net.ipv4.conf.all.rp_filter=2 (esperado 1)
+            | net.ipv4.conf.all.accept_redirects=1 (esperado 0); net.ipv4.conf.all.rp_filter=2 (esperado 1)
+
+  >> Sistema de Arquivos
+     [PASS] FS-001 Permissoes corretas em arquivos de configuracao criticos
+            3 arquivos criticos com permissoes adequadas.
+     [PASS] FS-002 Inventario de binarios SUID/SGID
+            15 binarios com bit SUID ou SGID encontrados. Todos devem ser justificados.
+            | /usr/bin/chage
+            | /usr/bin/chfn
+            | /usr/bin/chsh
+            | /usr/bin/expiry
+            | /usr/bin/fusermount3
+            | /usr/bin/gpasswd
+            | /usr/bin/mount
+            | /usr/bin/newgrp
+            | /usr/bin/passwd
+            | /usr/bin/ssh-agent
+            | /usr/bin/su
+            | /usr/bin/sudo
+     [PASS] FS-004 Nenhum arquivo em /etc com escrita para todos
+            Nenhum arquivo world-writable em /etc.
+
+  >> Servicos e Atualizacoes
+     [PASS] SVC-001 Inventario de servicos em execucao
+            8 servicos em execucao. Reduzir a superficie de ataque removendo os nao essenciais.
+            | chrony.service, console-getty.service, dbus.service, envd.service, getty@tty1.service, systemd-journald.service, systemd-logind.service, systemd-udevd.service
+     [PASS] SVC-002 Servicos legados e inseguros desabilitados
+            Nenhum servico legado inseguro habilitado.
+     [PASS] SVC-003 Nenhuma atualizacao de seguranca pendente
+            Sistema com todos os pacotes atualizados.
+
+  >> Registro e Monitoramento
+     [WARN] LOG-001 Subsistema de auditoria (auditd) ativo
+            auditd inativo (binario ausente).
+     [PASS] LOG-002 Servico de registro centralizado ativo
+            Estado do systemd-journald: active.
+
+==============================================================================
+Fim do relatorio. Ferramenta somente leitura: nenhuma alteracao foi aplicada.
+==============================================================================

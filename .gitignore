@@ -1,0 +1,24 @@
+# Artefatos Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Relatorios gerados localmente
+# Os exemplos versionados em examples/ sao mantidos intencionalmente
+relatorio*.txt
+relatorio*.md
+relatorio*.json
+antes.json
+depois.json
+!examples/*
+
+# Ambiente de desenvolvimento
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Logs
+*.log
