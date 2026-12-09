@@ -72,11 +72,7 @@ O tempo varia conforme o host. Os 25 testes cobrem parsing de SSH e sockets, pon
 
 ## Execuções da CLI
 
-Execute os comandos a partir da raiz do clone:
-
-```bash
-cd /home/ubuntu/portfolio-work/linux-security-auditor
-```
+Execute os comandos a partir da raiz do clone (`linux-security-auditor/`).
 
 Relatório textual na saída padrão:
 
