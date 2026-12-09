@@ -8,8 +8,8 @@ baseada em controles do CIS Benchmark e em recomendacoes de hardening da ANSSI
 e do NIST SP 800-123.
 
 O script executa apenas operacoes de LEITURA. Nenhuma configuracao do sistema
-auditado e alterada em nenhum momento, o que torna a execucao segura em
-ambientes de producao.
+auditado e alterada pela auditoria. A execucao ainda depende de autorizacao,
+contexto e revisao humana do ambiente avaliado.
 
 Autor: Rodrigo Lima
 Licenca: MIT
@@ -336,7 +336,7 @@ SSH_EXPECTED: list[tuple[str, str, str, str, str]] = [
 
 
 def parse_sshd_config(raw: str) -> dict[str, str]:
-    """Converte o sshd_config em um dicionario de diretivas efetivas."""
+    """Converte o arquivo lido em diretivas, sem resolver Include ou Match."""
     directives: dict[str, str] = {}
     for line in raw.splitlines():
         line = line.strip()

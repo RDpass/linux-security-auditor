@@ -1,6 +1,6 @@
 # Catálogo de Controles
 
-Este documento descreve cada um dos 31 controles implementados pelo Linux Security Auditor, com a justificativa técnica da verificação, o critério de aprovação adotado e a referência ao framework de origem. O objetivo é permitir que um auditor compreenda exatamente o que a ferramenta avalia, sem necessidade de ler o código-fonte.
+Este documento descreve cada um dos 28 controles implementados pelo Linux Security Auditor, com a justificativa técnica da verificação, o critério de aprovação adotado e a referência ao framework de origem. O objetivo é permitir que um auditor compreenda exatamente o que a ferramenta avalia, sem necessidade de ler o código-fonte.
 
 ## Convenções
 
@@ -59,7 +59,7 @@ O comprimento da senha é o fator que mais contribui para a resistência a ataqu
 
 **Severidade:** INFO · **Referência:** CIS Benchmark 5.1
 
-Controle informativo que registra a presença de `/etc/ssh/sshd_config` e a quantidade de diretivas efetivas encontradas. Quando o arquivo não existe, os demais controles do módulo são omitidos, pois o host presumivelmente não expõe acesso SSH.
+Controle informativo que registra a presença de `/etc/ssh/sshd_config` e a quantidade de diretivas encontradas no arquivo lido. O parser não expande `Include` nem interpreta blocos `Match`, portanto essa contagem não é a configuração efetiva de toda conexão. Quando o arquivo não existe, os demais controles do módulo são omitidos, pois o host presumivelmente não expõe acesso SSH.
 
 ### SSH-001 — PermitRootLogin configurado de forma segura
 
@@ -202,7 +202,7 @@ A tabela abaixo sumariza a distribuição dos controles implementados por framew
 | CIS Benchmark for Ubuntu Linux | 24 |
 | NIST SP 800-123 | 2 |
 | NIST SP 800-63B | 1 |
-| Recomendações de defesa em profundidade | 4 |
+| Recomendações de defesa em profundidade | 1 |
 
 ## Referências
 
